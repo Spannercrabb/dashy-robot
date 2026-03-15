@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashy Robot — Portable AI Companion Build Guide</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #141b2d;
+    --card-alt: #1a2440;
+    --accent: #00e5ff;
+    --accent2: #7c4dff;
+    --accent3: #00e676;
+    --accent4: #ff6e40;
+    --warn: #ffd740;
+    --text: #e8eaed;
+    --text-dim: #7a8ba0;
+    --border: #1e2d45;
+    --glow: rgba(0,229,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0a0e1a 0%, #141b2d 30%, #1a1040 60%, #0d2040 100%);
+    padding: 60px 24px 48px;
+    text-align: center;
+    border-bottom: 3px solid var(--accent);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 60% 40%, rgba(0,229,255,0.06) 0%, transparent 50%),
+                radial-gradient(circle at 30% 70%, rgba(124,77,255,0.04) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero .robot-icon { font-size: 4em; margin-bottom: 12px; }
+  .hero h1 { font-size: 2.6em; font-weight: 800; letter-spacing: -1px; }
+  .hero h1 span { color: var(--accent); }
+  .hero .subtitle { color: var(--accent); font-size: 1.1em; margin-top: 8px; }
+  .hero .meta { color: var(--text-dim); margin-top: 12px; font-size: 0.9em; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 32px;
+  }
+  .stat {
+    text-align: center;
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 12px;
+    padding: 16px 24px;
+    min-width: 120px;
+  }
+  .stat .val { font-size: 1.6em; font-weight: 800; color: var(--accent); }
+  .stat .val.green { color: var(--accent3); }
+  .stat .val.purple { color: var(--accent2); }
+  .stat .lbl { color: var(--text-dim); font-size: 0.75em; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  /* CONTAINER */
+  .container { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+
+  /* NAV */
+  .nav {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    position: sticky;
+    top: 8px;
+    z-index: 100;
+  }
+  .nav h3 { color: var(--accent); margin-bottom: 10px; font-size: 0.8em; text-transform: uppercase; letter-spacing: 1.5px; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-links a {
+    background: var(--card-alt);
+    color: var(--text);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.85em;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  /* SECTIONS */
+  .section { margin-bottom: 40px; }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-header h2 { font-size: 1.5em; font-weight: 700; }
+  .section-header .emoji { font-size: 1.3em; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+  .card h3 { font-size: 1.15em; margin-bottom: 12px; }
+  .card h4 { color: var(--accent); margin: 16px 0 8px; font-size: 1em; }
+  .card p, .card li { color: var(--text-dim); font-size: 0.92em; }
+  .card ul { list-style: none; padding: 0; }
+  .card ul li { padding: 4px 0 4px 20px; position: relative; }
+  .card ul li::before { content: ">"; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9em; }
+  th {
+    background: var(--card-alt);
+    color: var(--accent);
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text-dim); }
+  tr:hover td { background: rgba(0,229,255,0.03); }
+  th:first-child { border-radius: 8px 0 0 0; }
+  th:last-child { border-radius: 0 8px 0 0; }
+  td a { color: var(--accent); text-decoration: none; border-bottom: 1px dashed rgba(0,229,255,0.3); }
+  td a:hover { border-bottom-color: var(--accent); }
+
+  /* PRICE */
+  .price { color: var(--accent3); font-weight: 700; white-space: nowrap; }
+  .price-warn { color: var(--warn); font-weight: 600; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.7em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-left: 6px;
+  }
+  .badge-pick { background: rgba(0,229,255,0.15); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+  .badge-budget { background: rgba(0,230,118,0.15); color: var(--accent3); border: 1px solid rgba(0,230,118,0.3); }
+  .badge-alt { background: rgba(122,139,160,0.15); color: var(--text-dim); border: 1px solid rgba(122,139,160,0.3); }
+  .badge-warn { background: rgba(255,215,64,0.15); color: var(--warn); border: 1px solid rgba(255,215,64,0.3); }
+
+  /* STOCK */
+  .stock-in { color: var(--accent3); font-weight: 600; font-size: 0.82em; }
+  .stock-out { color: #ff5252; font-weight: 600; font-size: 0.82em; }
+  .stock-lead { color: var(--warn); font-weight: 600; font-size: 0.82em; }
+
+  /* INFO BOXES */
+  .info-box {
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-size: 0.9em;
+    color: var(--text-dim);
+  }
+  .info-box.warn {
+    background: rgba(255,215,64,0.05);
+    border-color: rgba(255,215,64,0.2);
+  }
+  .info-box.success {
+    background: rgba(0,230,118,0.05);
+    border-color: rgba(0,230,118,0.2);
+  }
+
+  /* BUILD TIER CARDS */
+  .tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 16px 0; }
+  .tier-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+  }
+  .tier-card.recommended { border: 2px solid var(--accent); }
+  .tier-card.recommended::after {
+    content: 'RECOMMENDED';
+    position: absolute; top: -10px; right: 16px;
+    background: var(--accent); color: var(--bg);
+    padding: 2px 10px; border-radius: 8px;
+    font-size: 0.7em; font-weight: 800; letter-spacing: 0.5px;
+  }
+  .tier-card h3 { color: var(--accent); margin-bottom: 4px; }
+  .tier-card .tier-price { font-size: 2em; font-weight: 800; color: var(--accent3); margin: 8px 0; }
+  .tier-card .tier-desc { color: var(--text-dim); font-size: 0.85em; margin-bottom: 12px; }
+  .tier-card ul { list-style: none; padding: 0; }
+  .tier-card ul li {
+    padding: 6px 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88em;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+  }
+  .tier-card ul li:last-child { border-bottom: none; }
+  .tier-card ul li .item-price { color: var(--accent3); font-weight: 600; white-space: nowrap; }
+  .tier-total {
+    border-top: 2px solid var(--border);
+    margin-top: 12px; padding-top: 12px;
+    display: flex; justify-content: space-between;
+    font-weight: 700; font-size: 1.1em;
+  }
+  .tier-total .item-price { color: var(--accent); font-size: 1.2em; }
+
+  /* ARCHITECTURE */
+  .arch-box {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82em;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--text-dim);
+  }
+
+  /* COLLAPSIBLE */
+  details { margin-bottom: 12px; }
+  details summary {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95em;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: '+'; color: var(--accent); font-size: 1.2em; font-weight: 700; }
+  details[open] summary::after { content: '-'; }
+  details[open] summary { border-radius: 8px 8px 0 0; border-bottom: 1px solid var(--border); }
+  details .detail-content {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 16px;
+  }
+
+  /* MONTHLY COST */
+  .cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+  .cost-card {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .cost-card .cost-label { color: var(--text-dim); font-size: 0.8em; text-transform: uppercase; letter-spacing: 1px; }
+  .cost-card .cost-val { font-size: 1.8em; font-weight: 800; margin: 6px 0; }
+  .cost-card .cost-val.cheap { color: var(--accent3); }
+  .cost-card .cost-val.mid { color: var(--accent); }
+  .cost-card .cost-val.pricey { color: var(--accent4); }
+  .cost-card .cost-note { color: var(--text-dim); font-size: 0.78em; }
+
+  /* RESPONSIVE */
+  td, th, p, li, .info-box { word-break: break-word; overflow-wrap: break-word; }
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.8em; }
+    .hero .robot-icon { font-size: 3em; }
+    .nav-links { flex-direction: column; }
+    .nav { position: static; }
+    table { font-size: 0.82em; min-width: 0; }
+    th, td { padding: 8px 8px; }
+    td:first-child, th:first-child { white-space: nowrap; min-width: 60px; }
+    .stats-bar { gap: 12px; }
+    .stat { min-width: 100px; padding: 12px 16px; }
+    .stat .val { font-size: 1.3em; }
+    .container { padding: 16px 10px; }
+    .section-header h2 { font-size: 1.2em; }
+    .tier-card .tier-price { font-size: 1.5em; }
+    .arch-box { font-size: 0.7em; padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="robot-icon">&#129302;</div>
+  <h1>The <span>Dashy</span> Robot</h1>
+  <div class="subtitle">Portable AI Companion for Manaia</div>
+  <div class="meta">Dom + Manaia Build Project &mdash; March 2026</div>
+  <div class="meta">Push a button. Talk to Dashy. Hear Dashy talk back. Say "Call Dad".</div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="val green">~$395</div>
+      <div class="lbl">Hardware</div>
+    </div>
+    <div class="stat">
+      <div class="val purple">~$12/mo</div>
+      <div class="lbl">Running Cost</div>
+    </div>
+    <div class="stat">
+      <div class="val">&lt;2s</div>
+      <div class="lbl">Response Time</div>
+    </div>
+    <div class="stat">
+      <div class="val green">4 Contacts</div>
+      <div class="lbl">Phone Calls</div>
+    </div>
+    <div class="stat">
+      <div class="val purple">WiFi + 4G</div>
+      <div class="lbl">Connectivity</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+
+<!-- NAV -->
+<div class="nav">
+  <h3>Jump To</h3>
+  <div class="nav-links">
+    <a href="#concept">Concept</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#connectivity">Connectivity</a>
+    <a href="#calling">Phone Calls</a>
+    <a href="#tiers">Build Tiers</a>
+    <a href="#hardware">Hardware BOM</a>
+    <a href="#software">Software Stack</a>
+    <a href="#costs">Monthly Costs</a>
+    <a href="#enclosure">3D Enclosure</a>
+    <a href="#retailers">Where to Buy</a>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- CONCEPT -->
+<!-- ============================== -->
+<div class="section" id="concept">
+  <div class="section-header">
+    <span class="emoji">&#128161;</span>
+    <h2>What We're Building</h2>
+  </div>
+
+  <div class="card">
+    <h3>Dashy &mdash; A Physical AI Robot Companion</h3>
+    <p>A handheld, battery-powered robot that Manaia can carry anywhere. Push the big button, talk to Dashy, and hear Dashy talk back through the speaker. Two round LCD "eyes" show animated expressions. An LED ring glows and pulses with Dashy's mood. Say "Call Dad" and Dashy actually dials Dom's phone. 3D printed robot body, USB-C rechargeable, WiFi + 4G connected.</p>
+
+    <p style="margin-top:12px"><strong style="color:var(--accent)">The robot is a thin client.</strong> All the heavy lifting &mdash; speech recognition, AI, text-to-speech, phone calls &mdash; runs on <strong>doja1</strong> (your always-on Ubuntu server at home). The robot just handles mic, speaker, eyes, and buttons. This means cheaper hardware, no API keys on the device, and you can upgrade everything server-side without touching the robot.</p>
+
+    <h4>How It Works</h4>
+    <ul>
+      <li><strong>Press the button</strong> &mdash; LED ring turns green, Dashy's listening</li>
+      <li><strong>Talk</strong> &mdash; Microphone picks up speech, streams to doja1 via WebSocket/Tailscale</li>
+      <li><strong>doja1 processes</strong> &mdash; faster-whisper (local, free) transcribes &rarr; Claude Haiku generates response &rarr; Piper TTS (local, free) creates audio</li>
+      <li><strong>Dashy responds</strong> &mdash; Audio streams back to robot, plays through speaker. Eyes animate, LED pulses cyan</li>
+      <li><strong>Under 2 seconds</strong> from button release to Dashy starting to talk</li>
+      <li><strong>"Call Dad"</strong> &mdash; doja1 initiates call via Twilio SIP. Dad's phone rings. Manaia talks through the robot</li>
+    </ul>
+
+    <h4>Key Features</h4>
+    <ul>
+      <li><strong>Animated robot eyes</strong> &mdash; Two round LCD screens, each an "eye". Happy, curious, thinking, speaking, surprised, sleeping expressions</li>
+      <li><strong>NeoPixel LED ring</strong> &mdash; Status halo. Blue=idle, green=listening, yellow=thinking, cyan=speaking, rainbow=excited</li>
+      <li><strong>Phone calls</strong> &mdash; "Call Dad", "Call Nana", "Call Bubu", "Call Nikita". Whitelisted contacts only. Real AU phone number via Twilio</li>
+      <li><strong>Receive calls too</strong> &mdash; Family calls Dashy's number, robot rings, Manaia presses button to answer</li>
+      <li><strong>Kid-proof</strong> &mdash; 3D printed PETG body with TPU bumpers. Survives drops. Lanyard loop. No sharp edges</li>
+      <li><strong>Portable</strong> &mdash; 3000mAh LiPo battery, USB-C rechargeable, ~2-3 hours active use</li>
+      <li><strong>doja1-powered</strong> &mdash; All AI runs on your home server. No API keys on the device. Upgrade AI without touching the robot</li>
+      <li><strong>Dashy's personality</strong> &mdash; Same fun robot character from the Telegram bot. Safety rails for kid content built in</li>
+      <li><strong>4G mobile data</strong> &mdash; Works at the park, in the car, anywhere with Telstra coverage. No WiFi needed</li>
+      <li><strong>GPS tracking (Premium)</strong> &mdash; Dom can check where Manaia is via the integrated 4G HAT with GNSS</li>
+      <li><strong>WiFi setup</strong> &mdash; Captive portal on first boot. Connect phone, pick WiFi, done. No technical knowledge needed</li>
+      <li><strong>Offline fallback</strong> &mdash; When connectivity drops entirely, switches to local STT/TTS on the Pi. "My brain is fuzzy but I can still chat!"</li>
+      <li><strong>Works anywhere</strong> &mdash; Tailscale mesh VPN connects back to doja1 from any network &mdash; home WiFi, school WiFi, 4G, anything</li>
+    </ul>
+
+    <div class="info-box">
+      <strong>Not a phone.</strong> No screen to doom-scroll. No app store. No social media. Just a robot mate that talks, listens, tells jokes, helps with homework, calls family, and has a personality. A companion, not a device.
+    </div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- ARCHITECTURE -->
+<!-- ============================== -->
+<div class="section" id="architecture">
+  <div class="section-header">
+    <span class="emoji">&#127959;&#65039;</span>
+    <h2>System Architecture</h2>
+  </div>
+
+  <div class="card">
+    <h3>doja1 Backend Architecture</h3>
+    <p style="margin-bottom:12px;color:var(--text-dim)">The robot is a <strong style="color:var(--text)">thin client</strong>. All AI processing runs on doja1 (always-on Ubuntu server, 32GB RAM). The robot just handles audio I/O, display, and buttons. Connected via Tailscale mesh VPN &mdash; works on home WiFi, any WiFi, or 4G mobile data worldwide.</p>
+    <div class="arch-box">
+&#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;          &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;
+&#9474;    DASHY ROBOT        &#9474; WiFi/4G&#9474;         DOJA1 (32GB RAM)         &#9474;
+&#9474;    (thin client)      &#9474;Tailscale&#9474;    (brain + phone exchange)      &#9474;
+&#9500;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9508;&#9668;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9658;&#9500;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9508;
+&#9474;                       &#9474;WebSocket&#9474;                                  &#9474;
+&#9474;  Mic &#9472;&#9472;&#9658; stream audio &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9658;&#9474; faster-whisper medium (FREE)     &#9474;
+&#9474;                       &#9474;          &#9474;    &#8595; text                        &#9474;
+&#9474;                       &#9474;          &#9474; Claude Haiku 4.5 (API, ~$2/mo)   &#9474;
+&#9474;  Speaker &#9668;&#9472;&#9472; audio &#9668;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9474;    &#8595; response                    &#9474;
+&#9474;                       &#9474;          &#9474; Piper TTS (FREE)                 &#9474;
+&#9474;  2x Eye LCDs         &#9474;&#9668;&#9472;&#9472; state &#9474;    &#8595; face commands               &#9474;
+&#9474;  NeoPixel LEDs        &#9474;  updates &#9474;                                  &#9474;
+&#9474;  Arcade Button        &#9474;          &#9474; Twilio SIP &#9668;&#9472;&#9472;&#9658; Phone Network   &#9474;
+&#9474;  Battery + WiFi/4G    &#9474;          &#9474; Contact Whitelist                &#9474;
+&#9474;                       &#9474;          &#9474; Logging + Monitoring             &#9474;
+&#9474;  Pi 5 2GB (~$105)     &#9474;          &#9474; OTA Update Server                &#9474;
+&#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;          &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;</div>
+
+    <div class="info-box success" style="margin-top:12px">
+      <strong>Why doja1?</strong> faster-whisper medium model runs in ~2s on x86 CPU with INT8 (uses ~3GB of your 32GB). Piper TTS is real-time locally. No STT/TTS API costs at all. Only Claude API costs money (~$2-14/mo). All API keys stay on doja1. Upgrade Dashy's brain without touching the robot.
+    </div>
+
+    <h4 style="margin-top:16px">Latency Budget (Target: &lt;2 seconds)</h4>
+    <table>
+      <thead><tr><th>Step</th><th>Time</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Voice Activity Detection</td><td>~300ms</td><td>Silero VAD detects end of speech</td></tr>
+        <tr><td>Speech-to-Text</td><td>~300-500ms</td><td>faster-whisper on doja1 (local, free)</td></tr>
+        <tr><td>Network to Claude</td><td>~100ms</td><td>Australian internet</td></tr>
+        <tr><td>Claude First Token</td><td>~300-500ms</td><td>Haiku 4.5 time-to-first-token</td></tr>
+        <tr><td>TTS Generation</td><td>~200-400ms</td><td>Piper TTS on doja1 &mdash; starts speaking before full response</td></tr>
+        <tr><td><strong>Total (doja1 stack)</strong></td><td><strong>~1.5-2.0s</strong></td><td>With streaming at every step</td></tr>
+        <tr><td>Total (offline fallback)</td><td>~4-6s</td><td>Vosk + Piper local on Pi, no network</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>What Dashy Says When Things Go Wrong</h3>
+    <table>
+      <thead><tr><th>Error</th><th>Dashy Says</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>WiFi drops</td><td>"Hmm, I lost my WiFi. Switching to mobile data!"</td><td>NetworkManager fails over to 4G. If no 4G, switch to offline mode</td></tr>
+        <tr><td>No 4G signal</td><td>"I can't find any signal out here. Let me try my backup brain!"</td><td>Switch to offline mode (Vosk + Piper local). Retry connectivity every 30s</td></tr>
+        <tr><td>Claude API error</td><td>"My thinking cap fell off! Give me a sec..."</td><td>Retry 3x with backoff, then canned response</td></tr>
+        <tr><td>Didn't hear</td><td>"I didn't catch that. Can you say it again?"</td><td>Re-listen</td></tr>
+        <tr><td>Low battery (20%)</td><td>"I'm getting sleepy... Can you plug me in?"</td><td>Increase warning frequency</td></tr>
+        <tr><td>Critical battery (5%)</td><td>"Goodnight! Plug me in and I'll wake up!"</td><td>Safe shutdown</td></tr>
+        <tr><td>Overheating</td><td>"Phew, I need to cool down for a minute!"</td><td>Reduce CPU, pause STT</td></tr>
+        <tr><td>doja1 unreachable</td><td>"I can't reach my big brain right now. Using my little brain instead!"</td><td>Offline mode. Vosk + Piper on Pi. Retry every 30s</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- CONNECTIVITY -->
+<!-- ============================== -->
+<div class="section" id="connectivity">
+  <div class="section-header">
+    <span class="emoji">&#128225;</span>
+    <h2>Connectivity &mdash; WiFi + 4G + Tailscale</h2>
+  </div>
+
+  <div class="card">
+    <h3>WiFi (Primary &mdash; All Tiers)</h3>
+    <p>Auto-connects to known/saved networks via NetworkManager on Pi OS Bookworm.</p>
+
+    <h4>First Boot / No Known WiFi</h4>
+    <ul>
+      <li><strong>Pi creates a hotspot</strong> called <strong>"Dashy-Setup"</strong></li>
+      <li><strong>Connect phone</strong> to "Dashy-Setup" hotspot &rarr; captive portal opens automatically</li>
+      <li><strong>Pick WiFi network</strong> from the list, enter password</li>
+      <li><strong>Robot connects</strong> and says "I'm connected! Let's go!"</li>
+      <li><strong>Save multiple networks</strong> &mdash; home, school, grandma's, etc. Remembers them all</li>
+    </ul>
+
+    <h4>WiFi + 4G Failover</h4>
+    <ul>
+      <li>NetworkManager handles priority routing: WiFi primary, 4G fallback</li>
+      <li>If WiFi drops while 4G dongle/HAT is active, NetworkManager auto-routes through 4G</li>
+      <li>When WiFi comes back, seamlessly switches back &mdash; no interruption to Dashy</li>
+      <li>If neither WiFi nor 4G available &rarr; offline mode (Vosk + Piper on Pi)</li>
+    </ul>
+
+    <table>
+      <thead><tr><th>Scenario</th><th>Connection</th><th>Latency</th></tr></thead>
+      <tbody>
+        <tr><td>Home WiFi (same LAN)</td><td>Direct WebSocket to doja1</td><td>&lt;1ms network + ~2s processing</td></tr>
+        <tr><td>Away WiFi (any network)</td><td>Tailscale mesh VPN to doja1</td><td>~15-25ms network + ~2s processing</td></tr>
+        <tr><td>4G mobile data</td><td>Tailscale over 4G to doja1</td><td>~20-40ms network + ~2s processing</td></tr>
+        <tr><td>No connectivity at all</td><td>Offline mode on Pi itself</td><td>Vosk + Piper local, ~4-6s total</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>4G Mobile Data (Recommended + Premium Tiers)</h3>
+    <p>Works <strong>EVERYWHERE</strong> with Telstra cell coverage &mdash; park, car, school, grandma's house, anywhere.</p>
+
+    <h4>Option 1: USB 4G Dongle (Recommended Tier)</h4>
+    <table>
+      <thead><tr><th>Product</th><th>Price</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.amazon.com.au/E3372h-320-Unlocked-Network-Genuine-Warranty/dp/B085RDTZMP" target="_blank"><strong>Huawei E3372h-320 USB 4G Dongle</strong></a> <span class="badge badge-pick">Pick</span></td>
+          <td class="price">~$65</td>
+          <td>LTE Cat4 (150/50 Mbps). Supports all AU bands including B28 (700MHz rural). Plug-and-play on Pi OS Bookworm &mdash; appears as USB Ethernet adapter. Unlocked, works with any SIM</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="info-box success">
+      <strong>Pi 5 has 4 USB ports</strong> &mdash; mic and 4G dongle both plug in directly. No USB hub needed. Simple.
+    </div>
+
+    <h4>Option 2: Integrated 4G HAT with GPS (Premium Tier)</h4>
+    <table>
+      <thead><tr><th>Product</th><th>Price</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://core-electronics.com.au/sim7600g-h-4g-hat-b-for-raspberry-pi-lte-cat-4-4g-3g-2g-support-gnss-positioning-global-band.html" target="_blank"><strong>Waveshare SIM7600G-H 4G HAT (B)</strong></a> <span class="badge badge-pick">Premium</span></td>
+          <td class="price">$139.95</td>
+          <td>Integrated on GPIO, frees all USB ports. Built-in GPS/GNSS &mdash; Dom can check where Manaia is. Uses UART (GPIO 14/15) &mdash; no conflict with SPI displays or I2S audio. Pogo pins for Pi Zero 2 W, USB connection for Pi 5</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      <strong>GPS tracking bonus:</strong> The SIM7600G HAT has built-in GNSS (GPS + GLONASS + BeiDou). Dom can query Dashy's location from doja1 at any time. Peace of mind when Manaia's out and about.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>SIM Card &mdash; ALDI Mobile</h3>
+    <table>
+      <thead><tr><th>Plan</th><th>Price</th><th>Data</th><th>Network</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.aldimobile.com.au/products/95-data-plan" target="_blank"><strong>ALDI Mobile $95 Data Plan</strong></a> <span class="badge badge-pick">Pick</span></td>
+          <td class="price">$95/year</td>
+          <td>30GB</td>
+          <td>Telstra wholesale</td>
+          <td>365-day expiry. = $7.92/month, 26 cents/day. Best value data-only SIM in Australia. Auto-recharge available</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="info-box success">
+      <strong>Data usage estimate:</strong> Dashy uses ~420MB/month at 1 hour active per day (streaming audio + API calls). 30GB lasts the full year easily. Buy at any ALDI supermarket or order online. Recharge once a year &mdash; set and forget.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Tailscale (FREE)</h3>
+    <p>WireGuard-based mesh VPN between Pi and doja1. Works on any network &mdash; home WiFi, school WiFi, 4G, anything.</p>
+    <ul>
+      <li><strong>Free tier:</strong> 3 users, 100 devices &mdash; more than enough</li>
+      <li><strong>Zero config:</strong> Peer-to-peer when possible, relay when not</li>
+      <li><strong>Latency:</strong> ~1-5ms overhead on same network, ~15-25ms cross-city</li>
+      <li><strong>Pi 5 + Pi Zero 2 W:</strong> ARM64 packages available</li>
+      <li><strong>Install:</strong> <code>curl -fsSL https://tailscale.com/install.sh | sh && sudo tailscale up</code></li>
+      <li><strong>Result:</strong> doja1 + robot see each other as if on the same LAN, from anywhere in the world</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- PHONE CALLS -->
+<!-- ============================== -->
+<div class="section" id="calling">
+  <div class="section-header">
+    <span class="emoji">&#128222;</span>
+    <h2>Phone Calls &mdash; "Call Dad"</h2>
+  </div>
+
+  <div class="card">
+    <h3>How It Works</h3>
+    <p>Manaia says "Call Dad". Dashy dials Dom's phone. Real phone call, real Australian number. All managed through doja1 via Twilio SIP.</p>
+
+    <h4>Call Flow</h4>
+    <ol style="padding-left:20px;">
+      <li style="padding:6px 0;color:var(--text-dim)">Manaia says <strong style="color:var(--text)">"Call Dad"</strong></li>
+      <li style="padding:6px 0;color:var(--text-dim)">Robot &rarr; doja1: <code>call_request: dad</code></li>
+      <li style="padding:6px 0;color:var(--text-dim)">doja1 looks up "Dad" in the <strong style="color:var(--accent3)">whitelist</strong> &rarr; Dom's mobile number</li>
+      <li style="padding:6px 0;color:var(--text-dim)">doja1 &rarr; pjsip SIP client &rarr; Twilio SIP domain &rarr; <strong style="color:var(--text)">dials Dom's phone</strong></li>
+      <li style="padding:6px 0;color:var(--text-dim)">Dom sees call from Dashy's AU number, answers</li>
+      <li style="padding:6px 0;color:var(--text-dim)">Audio bridges: <strong style="color:var(--text)">Robot mic &harr; doja1 &harr; Twilio &harr; Dom's phone</strong></li>
+      <li style="padding:6px 0;color:var(--text-dim)">Manaia says "Hang up" or presses button &rarr; call ends</li>
+    </ol>
+
+    <h4>Receiving Calls</h4>
+    <ul>
+      <li>Family calls Dashy's AU number &rarr; Twilio hits doja1 webhook</li>
+      <li>doja1 checks caller against whitelist &mdash; <strong>unknown numbers rejected</strong></li>
+      <li>If whitelisted: robot rings (LED flashes, eyes show incoming call, speaker plays ringtone)</li>
+      <li>Manaia presses the button to answer &mdash; bidirectional audio flows</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Contact Whitelist</h3>
+    <p style="color:var(--text-dim);margin-bottom:12px"><strong style="color:var(--accent3)">Only these contacts can be called or can call in.</strong> Managed on doja1. Dom adds/removes contacts.</p>
+    <table>
+      <thead><tr><th>Voice Command</th><th>Contact</th><th>Relationship</th></tr></thead>
+      <tbody>
+        <tr><td>"Call Dad" / "Call Dom"</td><td>Dom</td><td>Dad (Uncle)</td></tr>
+        <tr><td>"Call Nana" / "Call Kym"</td><td>Kym</td><td>Nana (Grandmother)</td></tr>
+        <tr><td>"Call Bubu" / "Call Rodney"</td><td>Rodney</td><td>Bubu (Grandfather)</td></tr>
+        <tr><td>"Call Nikita"</td><td>Nikita</td><td>Family</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      <strong>Safety:</strong> Any name not in the whitelist &rarr; "Sorry, I can only call people on my approved list." Inbound calls from unknown numbers are silently rejected. Dom controls the list from doja1.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Twilio Setup &mdash; Australian Phone Number</h3>
+    <table>
+      <thead><tr><th>Item</th><th>Cost (AUD/mo)</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>AU Local Phone Number</strong></td>
+          <td class="price">~$4.65/mo</td>
+          <td>Shows as an Australian number (e.g. 02 area code). Requires name + AU address to register</td>
+        </tr>
+        <tr>
+          <td>AU Mobile Number (04xx)</td>
+          <td>~$10.08/mo</td>
+          <td>Optional upgrade. Shows as mobile number. Requires govt ID + proof of address</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Call Costs (AUD per minute)</h4>
+    <table>
+      <thead><tr><th>Call Type</th><th>AUD/min</th><th>5 min call</th></tr></thead>
+      <tbody>
+        <tr><td>Outbound to AU mobile (Call Dad)</td><td class="price">~$0.12</td><td>~$0.62</td></tr>
+        <tr><td>Outbound to AU landline</td><td class="price">~$0.04</td><td>~$0.20</td></tr>
+        <tr><td>Inbound (someone calls Dashy)</td><td class="price">~$0.02</td><td>~$0.08</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box success">
+      <strong>Monthly estimate:</strong> AU local number ($4.65) + ~30 min calls to mobiles ($3.70) + inbound ($0.50) = <strong>~$9/mo total for phone calls</strong>. Twilio gives $23 AUD free credit to start &mdash; that's ~190 minutes of AU mobile calls for testing.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Technical Stack (runs on doja1)</h3>
+    <table>
+      <thead><tr><th>Component</th><th>What</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>SIP Client</td><td><strong>pjsip + pjsua2 (Python bindings)</strong></td><td>Handles SIP registration, call control, audio. Compiles on ARM too if needed</td></tr>
+        <tr><td>Twilio SDK</td><td><code>pip install twilio</code></td><td>REST API for number management, call initiation</td></tr>
+        <tr><td>Webhook Server</td><td>Flask / FastAPI on doja1</td><td>Serves TwiML responses for call routing. Exposed via Cloudflare Tunnel (free)</td></tr>
+        <tr><td>Audio Codec</td><td>G.711 / Opus</td><td>Low-latency voice codecs. pjsip handles natively</td></tr>
+        <tr><td>Twilio Edge</td><td>Sydney (au1)</td><td>Twilio has an Australian edge server. ~100-200ms SIP signaling within AU</td></tr>
+        <tr><td>Call Setup Time</td><td>~2-4 seconds</td><td>From "Call Dad" to Dad's phone ringing</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      <strong>Cloudflare Tunnel (FREE)</strong> exposes doja1's webhook server to Twilio without port forwarding. Tailscale handles Pi &harr; doja1 communication. Both free tier, zero config.
+    </div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- BUILD TIERS -->
+<!-- ============================== -->
+<div class="section" id="tiers">
+  <div class="section-header">
+    <span class="emoji">&#9889;</span>
+    <h2>Build Tiers</h2>
+  </div>
+
+  <p style="color:var(--text-dim);margin-bottom:16px;font-size:0.9em;">Hardware only. Monthly costs (AI + phone + SIM) are separate &mdash; see <a href="#costs" style="color:var(--accent)">Monthly Costs</a>. All AUD inc GST. With doja1 as the backend, the robot can use a cheaper Pi since it's just streaming audio.</p>
+
+  <div class="tier-grid">
+    <!-- BUDGET -->
+    <div class="tier-card">
+      <h3>Budget (WiFi Only)</h3>
+      <div class="tier-price">~$195</div>
+      <div class="tier-desc">Pi Zero 2 W as a pure thin client. WiFi only, no 4G. All processing on doja1. eBay displays, basic mic. Smallest and cheapest. Works at home + any saved WiFi network.</div>
+      <ul>
+        <li><span>Pi Zero 2 W</span> <span class="item-price">$30</span></li>
+        <li><span>32GB MicroSD (JB Hi-Fi)</span> <span class="item-price">$10</span></li>
+        <li><span>Mini USB Microphone (Adafruit)</span> <span class="item-price">$12</span></li>
+        <li><span>MAX98357 I2S Amp</span> <span class="item-price">$10</span></li>
+        <li><span>40mm Speaker</span> <span class="item-price">$11</span></li>
+        <li><span>2x GC9A01 Round LCD (eBay AU)</span> <span class="item-price">$20</span></li>
+        <li><span>NeoPixel Ring 12 LED</span> <span class="item-price">$16</span></li>
+        <li><span>2x Arcade Buttons (LED, 30mm)</span> <span class="item-price">$12</span></li>
+        <li><span>Waveshare Li-polymer Battery HAT</span> <span class="item-price">$32</span></li>
+        <li><span>LiPo 3000mAh (Ecocell AU)</span> <span class="item-price">$12</span></li>
+        <li><span>USB-C OTG adapter</span> <span class="item-price">$5</span></li>
+        <li><span>Wiring + Standoffs + Switch</span> <span class="item-price">$15</span></li>
+      </ul>
+      <div class="tier-total">
+        <span>Total</span>
+        <span class="item-price">~$195</span>
+      </div>
+      <div class="info-box" style="margin-top:12px;font-size:0.82em">
+        <strong>Note:</strong> Pi Zero 2 W has 1 USB OTG port &mdash; mic plugs in. No room for a 4G dongle without a hub. WiFi only.
+      </div>
+    </div>
+
+    <!-- RECOMMENDED -->
+    <div class="tier-card recommended">
+      <h3>Recommended (WiFi + 4G)</h3>
+      <div class="tier-price">~$395</div>
+      <div class="tier-desc">Pi 5 with 4G mobile data. Works EVERYWHERE &mdash; home, park, car, school. Quality mic with noise cancellation. First year includes ALDI SIM. ~$300 ongoing after year 1.</div>
+      <ul>
+        <li><span>Pi 5 (2GB)</span> <span class="item-price">$105</span></li>
+        <li><span>32GB MicroSD (JB Hi-Fi)</span> <span class="item-price">$10</span></li>
+        <li><span>ReSpeaker Lite USB 2-Mic Array</span> <span class="item-price">$43</span></li>
+        <li><span>I2S Stereo Speaker Bonnet</span> <span class="item-price">$25</span></li>
+        <li><span>40mm Speaker</span> <span class="item-price">$11</span></li>
+        <li><span>2x Waveshare 1.28" Round LCD (Touch)</span> <span class="item-price">$63</span></li>
+        <li><span>NeoPixel Ring 12 + Jewel 7</span> <span class="item-price">$27</span></li>
+        <li><span>2x Arcade Buttons (LED, 30mm)</span> <span class="item-price">$12</span></li>
+        <li><span>Waveshare Li-polymer Battery HAT</span> <span class="item-price">$32</span></li>
+        <li><span>LiPo 3000mAh (Ecocell AU)</span> <span class="item-price">$12</span></li>
+        <li><span>Huawei E3372h-320 USB 4G Dongle</span> <span class="item-price">$65</span></li>
+        <li><span>ALDI $95/year data SIM (first year)</span> <span class="item-price">$95</span></li>
+        <li><span>USB-C Panel Mount</span> <span class="item-price">$15</span></li>
+        <li><span>Wiring + Connectors</span> <span class="item-price">$15</span></li>
+      </ul>
+      <div class="tier-total">
+        <span>Total (first year)</span>
+        <span class="item-price">~$395</span>
+      </div>
+      <div class="info-box success" style="margin-top:12px;font-size:0.82em">
+        <strong>~$300 ongoing</strong> &mdash; SIM is $95/year, only paid once. Pi 5 has 4 USB ports &mdash; mic, dongle, and spare all plug in directly. No hub needed. Works EVERYWHERE with Telstra coverage.
+      </div>
+    </div>
+
+    <!-- PREMIUM -->
+    <div class="tier-card">
+      <h3>Premium (WiFi + 4G + GPS)</h3>
+      <div class="tier-price">~$580</div>
+      <div class="tier-desc">Pi 5 4GB with integrated 4G HAT + GPS tracking. UPS-grade power. Stereo audio. Touch-sensitive body. Dom can track Manaia's location. Enterprise quality. ~$485 ongoing.</div>
+      <ul>
+        <li><span>Pi 5 (4GB)</span> <span class="item-price">$146</span></li>
+        <li><span>32GB MicroSD (JB Hi-Fi)</span> <span class="item-price">$10</span></li>
+        <li><span>ReSpeaker Lite USB 2-Mic Array</span> <span class="item-price">$43</span></li>
+        <li><span>I2S Stereo Speaker Bonnet</span> <span class="item-price">$25</span></li>
+        <li><span>2x 40mm Speakers (stereo)</span> <span class="item-price">$22</span></li>
+        <li><span>2x Adafruit 1.28" Round TFT (EYESPI)</span> <span class="item-price">$65</span></li>
+        <li><span>NeoPixel Ring 12 + 2x Jewel 7</span> <span class="item-price">$39</span></li>
+        <li><span>3x Arcade Buttons + MPR121 Touch Sensor</span> <span class="item-price">$33</span></li>
+        <li><span>UPS HAT (E) for Pi</span> <span class="item-price">$59</span></li>
+        <li><span>LiPo 3000mAh (Ecocell AU)</span> <span class="item-price">$12</span></li>
+        <li><span>Waveshare SIM7600G-H 4G HAT (B)</span> <span class="item-price">$140</span></li>
+        <li><span>ALDI $95/year data SIM (first year)</span> <span class="item-price">$95</span></li>
+        <li><span>USB-C Panel Mount + JST Kit</span> <span class="item-price">$47</span></li>
+      </ul>
+      <div class="tier-total">
+        <span>Total (first year)</span>
+        <span class="item-price">~$580</span>
+      </div>
+      <div class="info-box" style="margin-top:12px;font-size:0.82em">
+        <strong>~$485 ongoing.</strong> Integrated 4G HAT with GPS. Dom can track Manaia's location. UPS-grade power. Stereo audio. Touch-sensitive body. The works.
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>3D printing not included</strong> &mdash; you'll already have a printer from the drone build. Enclosure uses ~$15-25 of PETG + TPU filament. See <a href="#enclosure" style="color:var(--accent)">3D Enclosure</a> section.
+  </div>
+
+  <div class="info-box success">
+    <strong>Soldering required:</strong> Same tools from the drone build kit. The I2S amp, speaker wires, and LED ring need basic soldering. If you built the drone, this is easier.
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- HARDWARE BOM -->
+<!-- ============================== -->
+<div class="section" id="hardware">
+  <div class="section-header">
+    <span class="emoji">&#128297;</span>
+    <h2>Hardware &mdash; Full Parts List</h2>
+  </div>
+
+  <p style="color:var(--text-dim);margin-bottom:16px;font-size:0.9em;">Every component with direct links to Australian retailers. Prices current as of 15 March 2026. All AUD inc GST.</p>
+
+  <!-- 1. SBC -->
+  <details>
+    <summary>1. Brain &mdash; Raspberry Pi <span class="price">$30 - $146</span></summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Retailer</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://core-electronics.com.au/raspberry-pi-5-model-b-2gb.html" target="_blank">Raspberry Pi 5 (2GB)</a> <span class="badge badge-pick">Recommended</span></td>
+            <td class="price">$104.73</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>2.4GHz quad-core. 4 USB ports for mic + 4G dongle. Sweet spot for thin client</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/raspberry-pi-5-model-b-4gb.html" target="_blank">Raspberry Pi 5 (4GB)</a> <span class="badge badge-pick">Premium</span></td>
+            <td class="price">$145.57</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>Same CPU, more RAM for offline fallback. Limit 1/customer</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/raspberry-pi-zero-2-w.html" target="_blank">Raspberry Pi Zero 2 W</a> <span class="badge badge-budget">Budget</span></td>
+            <td class="price">~$30</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>Smallest/cheapest. WiFi only (1 USB OTG port). Pure thin client</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.amazon.com.au/Raspberry-Pi-SC1111-5-4GB/dp/B0CK3L9WD3" target="_blank">Raspberry Pi 5 (4GB)</a> <span class="badge badge-alt">Alt</span></td>
+            <td class="price">~$159</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Amazon AU</td>
+            <td>Backup if Core is out</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box">
+        <strong>Why Pi 5 for Recommended/Premium?</strong> Quad-core Cortex-A76 handles audio, face animation, and LEDs simultaneously. 4 USB ports means mic + 4G dongle plug in without a hub. Pi Zero 2 W works for budget (WiFi only) but only has 1 USB port.
+      </div>
+    </div>
+  </details>
+
+  <!-- 1b. Storage -->
+  <details>
+    <summary>1b. Storage &mdash; MicroSD Card <span class="price">$10 - $22</span></summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Retailer</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://www.jbhifi.com.au/products/sandisk-ultra-plus-microsdxc-32gb-130mb-s-memory-card" target="_blank">SanDisk Ultra Plus 32GB</a> <span class="badge badge-pick">Pick</span></td>
+            <td class="price">~$10</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>JB Hi-Fi</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/hp-32gb-microsd.html" target="_blank">HP 32GB MicroSD Class 10</a> <span class="badge badge-alt">Alt</span></td>
+            <td class="price">$21.95</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <!-- 2. Mic -->
+  <details>
+    <summary>2. Microphone &mdash; Audio Input <span class="price">$8 - $43</span></summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Retailer</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://core-electronics.com.au/respeaker-lite-usb-2-mic-array-seeed-studio.html" target="_blank">ReSpeaker Lite USB 2-Mic Array</a> <span class="badge badge-pick">Pick</span></td>
+            <td class="price">$42.60</td>
+            <td><span class="stock-lead">Lead Time</span></td>
+            <td>Core Electronics</td>
+            <td>USB mic array with noise cancellation. Best voice pickup in noisy environments</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/mini-usb-microphone.html" target="_blank">Mini USB Microphone (Adafruit)</a> <span class="badge badge-budget">Budget</span></td>
+            <td class="price">$11.75</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>22mm x 18mm. Plug-and-play. No noise cancellation but dead simple</td>
+          </tr>
+          <tr>
+            <td><a href="https://shop.dialedin.com.au/products/omnidirectional-mems-microphone-i2s" target="_blank">INMP441 I2S MEMS Microphone</a> <span class="badge badge-alt">Alt</span></td>
+            <td class="price">$7.95</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Dialed In AU</td>
+            <td>Cheapest. Needs soldering + I2S config. 61dB SNR</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box">
+        <strong>Strategy:</strong> Start with the Mini USB Mic ($12) for prototyping. Upgrade to ReSpeaker Lite ($43) for the final build &mdash; noise cancellation makes a massive difference for a kid using it outdoors/in noisy rooms.
+      </div>
+    </div>
+  </details>
+
+  <!-- 3. Speaker -->
+  <details>
+    <summary>3. Speaker + Amplifier &mdash; Audio Output <span class="price">$21 - $36</span></summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Retailer</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://core-electronics.com.au/max98357-i2s-amplifier-module.html" target="_blank">MAX98357 I2S Amplifier (DFRobot)</a> <span class="badge badge-budget">Budget</span></td>
+            <td class="price">$10.15</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>I2S DAC + 2.5W amp in one. Clean digital audio path</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/adafruit-i2s-3w-stereo-speaker-bonnet-for-raspberry-pi-mini-kit.html" target="_blank">Adafruit I2S 3W Stereo Speaker Bonnet</a> <span class="badge badge-pick">Pick</span></td>
+            <td class="price">$24.60</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>Stereo I2S amp as Pi HAT. Plug-and-play. Cleanest solution</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/speaker-40mm-diameter-4-ohm-3-watt.html" target="_blank">Speaker &mdash; 40mm, 4 Ohm, 5W</a> <span class="badge badge-pick">Pick</span></td>
+            <td class="price">$11.10</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>Compact. Pairs with either amp. Get 1-2</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <!-- 4. Displays -->
+  <details>
+    <summary>4. Displays &mdash; Robot Eyes <span class="price">$20 - $65</span></summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Retailer</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://core-electronics.com.au/128inch-round-lcd-display-module-with-touch-240240-pixels.html" target="_blank">Waveshare 1.28" Round LCD (GC9A01, Touch)</a> <span class="badge badge-pick">Pick</span></td>
+            <td class="price">$31.50 each</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>240x240, IPS, SPI. Touch panel. <strong>Buy TWO = $63</strong> for dual-eye setup</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/adafruit-1-28-inch-round-tft-lcd-display-microsd-eyespi-gc9a01a.html" target="_blank">Adafruit 1.28" Round TFT (GC9A01A, EYESPI)</a> <span class="badge badge-alt">Premium</span></td>
+            <td class="price">$32.55 each</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>EYESPI connector for easier wiring. No touch. <strong>TWO = $65</strong></td>
+          </tr>
+          <tr>
+            <td><a href="https://www.ebay.com.au/itm/315717860333" target="_blank">GC9A01 1.28" Round TFT (Generic)</a> <span class="badge badge-budget">Budget</span></td>
+            <td class="price">~$8-12 each</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>eBay AU</td>
+            <td>Same chip, much cheaper. No AU warranty. <strong>TWO = ~$20</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box">
+        <strong>Dual eyes are way cooler.</strong> Two round 1.28" GC9A01 displays, one per eye. They independently show pupils, blinks, and expressions. Uses 2 SPI chip-select pins on the Pi. Pi 5 drives both at 30+ FPS easily via Pygame.
+      </div>
+    </div>
+  </details>
+
+  <!-- 5. LEDs -->
+  <details>
+    <summary>5. LEDs &mdash; Status Halo + Accents <span class="price">$12 - $39</span></summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Retailer</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://core-electronics.com.au/neopixel-ring-12-x-ws2812-5050-rgb-led-with-integrated-drivers.html" target="_blank">NeoPixel Ring &mdash; 12 LED (WS2812B)</a> <span class="badge badge-pick">Pick</span></td>
+            <td class="price">$15.55</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>37mm outer. Status halo around face/between eyes</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/neopixel-jewel-7-x-ws2812-5050-rgb-led-with-integrated-drivers.html" target="_blank">NeoPixel Jewel &mdash; 7 LED (WS2812B)</a> <span class="badge badge-pick">Accent</span></td>
+            <td class="price">$11.55</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>Compact round PCB. "Cheek" lights or status accent</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/neopixel-ring-16-x-ws2812-5050-rgb-led-with-integrated-drivers.html" target="_blank">NeoPixel Ring &mdash; 16 LED (WS2812B)</a> <span class="badge badge-alt">Alt</span></td>
+            <td class="price">$17.50</td>
+            <td><span class="stock-lead">Lead Time</span></td>
+            <td>Core Electronics</td>
+            <td>Larger ring, smoother animations</td>
+          </tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>State</th><th>Pattern</th><th>Colour</th></tr></thead>
+        <tbody>
+          <tr><td>Idle / Ready</td><td>Slow pulse</td><td style="color:#38bdf8">Blue</td></tr>
+          <tr><td>Listening</td><td>Spinning chase</td><td style="color:#4ade80">Green</td></tr>
+          <tr><td>Thinking</td><td>Fast pulse</td><td style="color:#fbbf24">Yellow / Amber</td></tr>
+          <tr><td>Speaking</td><td>Audio-reactive brightness</td><td style="color:#22d3ee">Cyan / White</td></tr>
+          <tr><td>Error / No Signal</td><td>Slow blink</td><td style="color:#f87171">Red</td></tr>
+          <tr><td>Sleeping</td><td>Very slow dim breathe</td><td style="color:#a78bfa">Purple</td></tr>
+          <tr><td>Happy / Excited</td><td>Rainbow burst</td><td style="color:#f472b6">Rainbow</td></tr>
+          <tr><td>Incoming Call</td><td>Fast alternating flash</td><td style="color:#fbbf24">White / Cyan</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box">
+        <strong>Pi 5 LED driver:</strong> Use the <a href="https://github.com/vanshksingh/Pi5Neo" target="_blank" style="color:var(--accent)">Pi5Neo</a> library (SPI-based). The traditional rpi_ws281x has compatibility issues with Pi 5's RP1 chipset. All NeoPixels chain on a single GPIO pin.
+      </div>
+    </div>
+  </details>
+
+  <!-- 6. Buttons -->
+  <details>
+    <summary>6. Buttons &mdash; Kid-Friendly Controls <span class="price">$6 - $33</span></summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Retailer</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://core-electronics.com.au/arcade-button-with-led-30mm-translucent-green.html" target="_blank">Arcade Button with LED &mdash; 30mm (Various Colours)</a> <span class="badge badge-pick">Pick</span></td>
+            <td class="price">$5.85 each</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>Green, Red, Blue, Clear. Translucent + LED. Satisfying click. Get 2-3</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.jaycar.com.au/red-arcade-button-switch-with-led-illumination/p/SP0662" target="_blank">Jaycar Arcade Button with LED</a> <span class="badge badge-alt">Alt</span></td>
+            <td class="price">$9.95 each</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Jaycar</td>
+            <td>Same-day pickup at physical stores. 25mm mount hole</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/adafruit-12-key-capacitive-touch-sensor-breakout-mpr121.html" target="_blank">MPR121 12-Key Capacitive Touch Sensor</a> <span class="badge badge-alt">Premium</span></td>
+            <td class="price">$15.10</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>12 touch inputs via I2C. Hidden touch zones on the robot body</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box">
+        <strong>Button layout idea:</strong> Big green arcade button on top = "Talk to Dashy" (push-to-talk). Small button on side = volume. Optional touch sensor pads on the body that Dashy reacts to ("That tickles!").
+      </div>
+    </div>
+  </details>
+
+  <!-- 7. Power -->
+  <details>
+    <summary>7. Power &mdash; Battery + Charging <span class="price">$44 - $71</span></summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Retailer</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://core-electronics.com.au/waveshare-lipo-hat-for-pi.html" target="_blank">Waveshare Li-polymer Battery HAT</a> <span class="badge badge-pick">Pick</span></td>
+            <td class="price">$31.95</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>Pi HAT. 5V output. Charge + use simultaneously. Bi-directional quick charge</td>
+          </tr>
+          <tr>
+            <td><a href="https://ecocell.com.au/product/lipo-3000-105050/" target="_blank">LiPo Battery 3000mAh 3.7V</a> <span class="badge badge-pick">Pick</span></td>
+            <td class="price">$11.90</td>
+            <td><span class="stock-in">In Stock (160)</span></td>
+            <td>Ecocell AU</td>
+            <td>JST-PH connector. Pairs with Battery HAT. ~2-3hrs active use</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/ups-hat-e-raspberry-pi.html" target="_blank">UPS HAT (E) for Pi (21700 cells)</a> <span class="badge badge-alt">Premium</span></td>
+            <td class="price">$59.20</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>5V 6A output. 4x 21700 cells. Serious power. I2C battery monitoring (INA219)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box warn">
+        <strong>Pi 5 power warning:</strong> Pi 5 draws up to 5A under load. The Adafruit PowerBoost 500C/1000C are NOT suitable. Use the Waveshare Battery HAT or UPS HAT &mdash; both designed for Pi 5 power draw.
+      </div>
+    </div>
+  </details>
+
+  <!-- 8. Connectivity Hardware -->
+  <details>
+    <summary>8. 4G Connectivity Hardware <span class="price">$65 - $140</span></summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Retailer</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://www.amazon.com.au/E3372h-320-Unlocked-Network-Genuine-Warranty/dp/B085RDTZMP" target="_blank">Huawei E3372h-320 USB 4G Dongle</a> <span class="badge badge-pick">Recommended</span></td>
+            <td class="price">~$65</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Amazon AU</td>
+            <td>LTE Cat4. All AU bands incl. B28. Plug-and-play USB Ethernet on Pi OS Bookworm. Unlocked</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/sim7600g-h-4g-hat-b-for-raspberry-pi-lte-cat-4-4g-3g-2g-support-gnss-positioning-global-band.html" target="_blank">Waveshare SIM7600G-H 4G HAT (B)</a> <span class="badge badge-pick">Premium</span></td>
+            <td class="price">$139.95</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+            <td>GPIO-integrated. Built-in GPS/GNSS. UART (GPIO 14/15), no SPI/I2S conflict. Frees all USB ports</td>
+          </tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>SIM Card</th><th>Price</th><th>Data</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://www.aldimobile.com.au/products/95-data-plan" target="_blank"><strong>ALDI Mobile $95 Data Plan</strong></a> <span class="badge badge-pick">Pick</span></td>
+            <td class="price">$95/year</td>
+            <td>30GB (365 days)</td>
+            <td>Telstra network. $7.92/mo effective. 26c/day. Buy at any ALDI or online. Auto-recharge available</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box">
+        <strong>Budget tier note:</strong> Budget tier is WiFi-only (Pi Zero 2 W has only 1 USB port). 4G hardware is for Recommended and Premium tiers only.
+      </div>
+    </div>
+  </details>
+
+  <!-- 9. Wiring -->
+  <details>
+    <summary>9. Wiring, Connectors + Hardware <span class="price">$15 - $47</span></summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Retailer</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://core-electronics.com.au/solderless-breadboard-jumper-cable-wires-female-female-40-pieces.html" target="_blank">Jumper Wire 20cm F/F (40pcs)</a></td>
+            <td class="price">$3.95</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/male-female-jumper-wire-40-20cm.html" target="_blank">Jumper Wire 20cm M/F (40pcs)</a></td>
+            <td class="price">$3.95</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/usb-c-jack-to-usb-c-jack-round-panel-mount-adapter.html" target="_blank">USB-C Panel Mount Adapter</a></td>
+            <td class="price">$15.10</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/m25-standoffs-for-pi-hats.html" target="_blank">M2.5 Standoffs for Pi HATs</a></td>
+            <td class="price">$3.95</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/jst-ph-2-0mm-pitch-connector-kit-220-piece-kit.html" target="_blank">JST PH 2.0mm Connector Kit (220pc)</a></td>
+            <td class="price">$23.80</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+          </tr>
+          <tr>
+            <td><a href="https://core-electronics.com.au/toggle-switch-momentary-on-off-on.html" target="_blank">Toggle Switch (On/Off)</a></td>
+            <td class="price">~$3.50</td>
+            <td><span class="stock-in">In Stock</span></td>
+            <td>Core Electronics</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<!-- ============================== -->
+<!-- SOFTWARE STACK -->
+<!-- ============================== -->
+<div class="section" id="software">
+  <div class="section-header">
+    <span class="emoji">&#129504;</span>
+    <h2>Software Stack</h2>
+  </div>
+
+  <!-- STT -->
+  <div class="card">
+    <h3>Speech-to-Text (STT) &mdash; Hearing Manaia</h3>
+    <p style="margin-bottom:12px;color:var(--text-dim)"><strong style="color:var(--accent3)">Default: faster-whisper on doja1 (FREE).</strong> Cloud STT listed below as alternatives only.</p>
+    <table>
+      <thead><tr><th>Service</th><th>Runs On</th><th>Price</th><th>Latency</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>faster-whisper medium (INT8)</strong> <span class="badge badge-pick">Default</span></td>
+          <td>doja1</td>
+          <td class="price">FREE</td>
+          <td>~300-500ms</td>
+          <td>Uses ~3GB of doja1's 32GB RAM. Excellent accuracy. No API costs. Runs locally</td>
+        </tr>
+        <tr>
+          <td><strong>Vosk (offline fallback)</strong> <span class="badge badge-budget">Fallback</span></td>
+          <td>Pi (local)</td>
+          <td class="price">FREE</td>
+          <td>Real-time</td>
+          <td>~50MB model. Runs on Pi 5 locally when doja1 unreachable. Lower accuracy</td>
+        </tr>
+        <tr>
+          <td>AssemblyAI Universal</td>
+          <td>Cloud</td>
+          <td>$0.0025/min</td>
+          <td>~500ms</td>
+          <td>Cloud alternative. $50 free credit. Streaming supported</td>
+        </tr>
+        <tr>
+          <td>Deepgram Nova-3</td>
+          <td>Cloud</td>
+          <td>$0.0077/min</td>
+          <td>~300ms</td>
+          <td>Lowest latency cloud option. $200 free credit</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TTS -->
+  <div class="card">
+    <h3>Text-to-Speech (TTS) &mdash; Dashy's Voice</h3>
+    <p style="margin-bottom:12px;color:var(--text-dim)"><strong style="color:var(--accent3)">Default: Piper TTS on doja1 (FREE).</strong> Cloud TTS listed below as alternatives only.</p>
+    <table>
+      <thead><tr><th>Service</th><th>Runs On</th><th>Price</th><th>Quality</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Piper TTS</strong> <span class="badge badge-pick">Default</span></td>
+          <td>doja1</td>
+          <td class="price">FREE</td>
+          <td>Good</td>
+          <td>Real-time on doja1 (~200MB RAM). 20+ voices. Runs locally, no API costs</td>
+        </tr>
+        <tr>
+          <td><strong>Piper TTS (fallback)</strong> <span class="badge badge-budget">Fallback</span></td>
+          <td>Pi (local)</td>
+          <td class="price">FREE</td>
+          <td>Good</td>
+          <td>Same engine, runs on Pi 5 when doja1 unreachable. Slightly slower</td>
+        </tr>
+        <tr>
+          <td>Edge TTS (Microsoft)</td>
+          <td>Cloud</td>
+          <td class="price">FREE</td>
+          <td>Very good</td>
+          <td>Neural voices, no API key. Risk: could get rate-limited</td>
+        </tr>
+        <tr>
+          <td>OpenAI TTS-1</td>
+          <td>Cloud</td>
+          <td>$15/1M chars</td>
+          <td>Very good</td>
+          <td>"Nova" or "Shimmer" voice. Streaming supported</td>
+        </tr>
+        <tr>
+          <td>ElevenLabs</td>
+          <td>Cloud</td>
+          <td>$0.18-0.30/1K chars</td>
+          <td>Best</td>
+          <td>Voice cloning possible. Most expressive. Expensive at scale</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- LLM -->
+  <div class="card">
+    <h3>AI Brain &mdash; Claude API</h3>
+    <table>
+      <thead><tr><th>Model</th><th>Input/MTok</th><th>Output/MTok</th><th>Speed</th><th>Best For</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Claude Haiku 4.5</strong> <span class="badge badge-pick">Pick</span></td>
+          <td class="price">$1.00</td>
+          <td class="price">$5.00</td>
+          <td>Fastest</td>
+          <td>Fast, fun personality, cheap. ~$1.65/mo at 50 exchanges/day</td>
+        </tr>
+        <tr>
+          <td>Claude Sonnet 4.6</td>
+          <td>$3.00</td>
+          <td>$15.00</td>
+          <td>Fast</td>
+          <td>Smarter for complex questions. 3x cost of Haiku</td>
+        </tr>
+        <tr>
+          <td>Claude Haiku 3</td>
+          <td>$0.25</td>
+          <td>$1.25</td>
+          <td>Fastest</td>
+          <td>Ultra-cheap. Still decent personality</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="info-box success">
+      <strong>Haiku 4.5 is the winner.</strong> Fast enough for conversational response times (~500ms to first token). Capable enough for a fun, consistent robot personality. Cheap enough for heavy daily use. Streaming support means Dashy starts talking while Claude is still generating.
+    </div>
+  </div>
+
+  <!-- Face Animation -->
+  <div class="card">
+    <h3>Robot Face Animation</h3>
+    <ul>
+      <li><strong>Two GC9A01 round LCDs</strong> driven by Pygame on Pi 5 framebuffer &mdash; 30+ FPS</li>
+      <li><strong>Expressions:</strong> Happy, curious, thinking, speaking, surprised, sleeping, excited, confused</li>
+      <li><strong>Hybrid approach:</strong> Pre-rendered emotion sprites + procedural overlays (eye movement, blinking, mouth sync)</li>
+      <li><strong>Reference project:</strong> <a href="https://github.com/playfultechnology/esp32-eyes" target="_blank" style="color:var(--accent)">esp32-eyes</a> &mdash; 18 procedural emotions, port to Python</li>
+      <li><strong>Another reference:</strong> <a href="https://github.com/hopkira/spi_animate" target="_blank" style="color:var(--accent)">spi_animate</a> &mdash; Pi + SPI LCD animation with speaking brightness changes</li>
+      <li><strong>State machine:</strong> IDLE &rarr; LISTENING &rarr; THINKING &rarr; SPEAKING &rarr; REACT</li>
+    </ul>
+  </div>
+
+  <!-- Audio Pipeline -->
+  <div class="card">
+    <h3>Audio Pipeline</h3>
+    <table>
+      <thead><tr><th>Component</th><th>Library</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Audio capture</td><td><a href="https://pypi.org/project/sounddevice/" target="_blank" style="color:var(--accent)">sounddevice</a></td><td>Clean Python API, NumPy integration, works well on Pi</td></tr>
+        <tr><td>Voice Activity Detection</td><td><a href="https://github.com/snakers4/silero-vad" target="_blank" style="color:var(--accent)">Silero VAD</a></td><td>87.7% TPR (vs WebRTC's 50%). &lt;1ms per 30ms chunk on Pi 5</td></tr>
+        <tr><td>Audio playback</td><td>pygame.mixer</td><td>Already loaded for face animation. Handles I2S output</td></tr>
+        <tr><td>Echo handling</td><td>Mute mic during playback</td><td>Simple v1 approach. PulseAudio AEC for v2</td></tr>
+        <tr><td>LED control</td><td><a href="https://github.com/vanshksingh/Pi5Neo" target="_blank" style="color:var(--accent)">Pi5Neo</a></td><td>SPI-based. Purpose-built for Pi 5. Flicker-free</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- System -->
+  <div class="card">
+    <h3>System Features</h3>
+    <table>
+      <thead><tr><th>Feature</th><th>How</th></tr></thead>
+      <tbody>
+        <tr><td>Boot to app</td><td>systemd service &mdash; Pi turns on, Dashy starts. No login needed</td></tr>
+        <tr><td>WiFi setup</td><td>First boot creates "Dashy-Setup" hotspot. Phone connects, picks WiFi via captive portal</td></tr>
+        <tr><td>Connectivity failover</td><td>NetworkManager handles WiFi &rarr; 4G &rarr; offline. Auto-switches seamlessly</td></tr>
+        <tr><td>Battery monitoring</td><td>INA219 I2C sensor (in UPS HAT) or Battery HAT voltage reading. Warns at 20%, shuts down at 5%</td></tr>
+        <tr><td>OTA updates</td><td>Git pull from private repo + systemd restart. Push from doja1</td></tr>
+        <tr><td>Logging</td><td>Conversation logs to SD card. Dom can review via SSH</td></tr>
+        <tr><td>GPS (Premium)</td><td>SIM7600G HAT reports GNSS coordinates to doja1. Dom can query location anytime</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- MONTHLY COSTS -->
+<!-- ============================== -->
+<div class="section" id="costs">
+  <div class="section-header">
+    <span class="emoji">&#128176;</span>
+    <h2>Monthly Running Costs</h2>
+  </div>
+
+  <div class="card" style="border:2px solid var(--accent);">
+    <h3 style="color:var(--accent)">doja1 Local Stack + ALDI SIM + Twilio (RECOMMENDED)</h3>
+    <p>STT and TTS run locally on doja1 for <strong>FREE</strong>. Only Claude API, Twilio, and ALDI SIM cost money. Best value by far.</p>
+    <div class="cost-grid">
+      <div class="cost-card">
+        <div class="cost-label">Light Use (20 chats/day)</div>
+        <div class="cost-val cheap">~$24/mo</div>
+        <div class="cost-note">AI $7 + Phone $5 + SIM $8 + Twilio# $5</div>
+      </div>
+      <div class="cost-card">
+        <div class="cost-label">Medium Use (50 chats/day)</div>
+        <div class="cost-val mid">~$38/mo</div>
+        <div class="cost-note">AI $17 + Phone $5 + SIM $8 + Twilio# $5</div>
+      </div>
+      <div class="cost-card">
+        <div class="cost-label">Heavy Use (100 chats/day)</div>
+        <div class="cost-val pricey">~$55/mo</div>
+        <div class="cost-note">AI $33 + Phone $5 + SIM $8 + Twilio# $5</div>
+      </div>
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Component</th><th>Runs On</th><th>Monthly Cost</th></tr></thead>
+      <tbody>
+        <tr><td>faster-whisper medium (INT8)</td><td>doja1 (uses ~3GB of 32GB RAM)</td><td class="price">FREE</td></tr>
+        <tr><td>Piper TTS</td><td>doja1 (real-time, ~200MB RAM)</td><td class="price">FREE</td></tr>
+        <tr><td>Claude Haiku 4.5</td><td>Anthropic API</td><td>$1.65 - $33/mo (usage dependent)</td></tr>
+        <tr><td>Twilio AU local number</td><td>Twilio</td><td>$4.65/mo fixed</td></tr>
+        <tr><td>Twilio calls (~30 min/mo)</td><td>Twilio</td><td>~$3.70/mo</td></tr>
+        <tr><td>ALDI data SIM</td><td>4G dongle/HAT</td><td>$7.92/mo (billed $95/year)</td></tr>
+        <tr><td>Tailscale VPN</td><td>Pi + doja1</td><td class="price">FREE</td></tr>
+        <tr><td>Cloudflare Tunnel</td><td>doja1 (for Twilio webhooks)</td><td class="price">FREE</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>WiFi Only Variant (Budget Tier &mdash; No SIM)</h3>
+    <p>Same doja1 local stack without 4G data. For the budget tier or if you only need WiFi.</p>
+    <div class="cost-grid">
+      <div class="cost-card">
+        <div class="cost-label">Light Use (20 chats/day)</div>
+        <div class="cost-val cheap">~$16/mo</div>
+        <div class="cost-note">AI $7 + Phone $5 + Twilio# $5</div>
+      </div>
+      <div class="cost-card">
+        <div class="cost-label">Medium Use (50 chats/day)</div>
+        <div class="cost-val mid">~$30/mo</div>
+        <div class="cost-note">AI $17 + Phone $5 + Twilio# $5</div>
+      </div>
+      <div class="cost-card">
+        <div class="cost-label">Heavy Use (100 chats/day)</div>
+        <div class="cost-val mid">~$47/mo</div>
+        <div class="cost-note">AI $33 + Phone $5 + Twilio# $5</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box success">
+    <strong>Recommendation: doja1 Local Stack + ALDI SIM.</strong> You've already got a 32GB RAM server running 24/7. faster-whisper + Piper TTS run locally for free. Only pay for Claude (~$7-33/mo), Twilio phone (~$8/mo), and ALDI SIM ($8/mo). Total: <strong>~$24-55/mo</strong> for an AI companion with phone calls and 4G anywhere. That's less than a single streaming subscription.
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- 3D ENCLOSURE -->
+<!-- ============================== -->
+<div class="section" id="enclosure">
+  <div class="section-header">
+    <span class="emoji">&#128424;&#65039;</span>
+    <h2>3D Printed Enclosure</h2>
+  </div>
+
+  <div class="card">
+    <h3>Design Specs</h3>
+    <table>
+      <thead><tr><th>Aspect</th><th>Recommendation</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Main body</td><td><strong>PETG</strong></td><td>Strong, heat-resistant, slight flex. Won't shatter on drops like PLA</td></tr>
+        <tr><td>Bumpers / grip</td><td><strong>TPU 95A</strong></td><td>Rubber-like edges. Absorbs drops. Grippy texture for small hands</td></tr>
+        <tr><td>Display bezels</td><td><strong>PLA or PETG (black)</strong></td><td>Thin bezels around the round eye displays</td></tr>
+        <tr><td>Estimated size</td><td><strong>~120 x 100 x 80mm</strong></td><td>Pi 5 (85x56mm) + battery + speaker + displays + 4G dongle. Chunky handheld</td></tr>
+        <tr><td>Lanyard attachment</td><td><strong>Integrated loop + metal eyelet</strong></td><td>3mm+ wall thickness PETG. M4 bolt as carabiner point</td></tr>
+        <tr><td>Ventilation</td><td><strong>Hex vent pattern on back</strong></td><td>Pi 5 runs hot. Optional 25mm fan mount (~$3-5 from Jaycar)</td></tr>
+        <tr><td>Charging port</td><td><strong>USB-C panel mount</strong></td><td>Clean external USB-C port via panel mount adapter ($15)</td></tr>
+        <tr><td>Button holes</td><td><strong>30mm cutouts</strong></td><td>Standard arcade button mount size</td></tr>
+        <tr><td>4G antenna</td><td><strong>Internal or SMA bulkhead</strong></td><td>USB dongle fits internally. SIM7600 HAT has SMA antenna connector for external mount</td></tr>
+        <tr><td>Assembly</td><td><strong>Snap-fit + 4x M3 screws</strong></td><td>Easy to open for maintenance. Kid shouldn't be able to open without screwdriver</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box">
+      <strong>Filament cost:</strong> ~$15-25 total. PETG body (~150-200g = ~$5-8) + TPU bumpers (~50g = ~$3) + bezels (~20g = ~$1). You'll have spools from the drone build.
+    </div>
+
+    <h4>Design Inspiration</h4>
+    <ul>
+      <li><a href="https://github.com/playfultechnology/esp32-eyes" target="_blank" style="color:var(--accent)">esp32-eyes</a> &mdash; Robot face animations to port. 18 emotions, procedural rendering</li>
+      <li><a href="https://github.com/hopkira/spi_animate" target="_blank" style="color:var(--accent)">spi_animate</a> &mdash; Pi-based LCD animation with speaking brightness sync</li>
+      <li>Think <strong>Wall-E meets Tamagotchi</strong> &mdash; round eyes, chunky body, personality through movement</li>
+      <li>Two round displays as eyes gives massive character &mdash; independent pupil tracking, synchronized blinks</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- RETAILERS -->
+<!-- ============================== -->
+<div class="section" id="retailers">
+  <div class="section-header">
+    <span class="emoji">&#128722;</span>
+    <h2>Where to Buy &mdash; Australian Retailers</h2>
+  </div>
+
+  <div class="card">
+    <h3>Primary &mdash; Order 80% From Here</h3>
+    <table>
+      <thead><tr><th>Store</th><th>Shipping</th><th>Best For</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://core-electronics.com.au" target="_blank"><strong>Core Electronics</strong></a></td>
+          <td>$11 express, free &gt;$150</td>
+          <td>Raspberry Pi, Adafruit, Seeed, NeoPixels, sensors, 4G HATs &mdash; main Pi distributor in AU. Best stock</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Secondary / Specialist</h4>
+    <table>
+      <thead><tr><th>Store</th><th>Best For</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://littlebirdelectronics.com.au" target="_blank">Little Bird Electronics</a></td><td>Alt Pi retailer. Currently low stock on Pi 5</td></tr>
+        <tr><td><a href="https://www.jaycar.com.au" target="_blank">Jaycar</a></td><td>Same-day pickup. Buttons, switches, wiring, basic electronics. Physical stores everywhere</td></tr>
+        <tr><td><a href="https://ecocell.com.au" target="_blank">Ecocell AU</a></td><td>LiPo batteries. Specialist battery supplier, competitive prices, 160+ units in stock</td></tr>
+        <tr><td><a href="https://www.jbhifi.com.au" target="_blank">JB Hi-Fi</a></td><td>MicroSD cards (cheaper than Core)</td></tr>
+        <tr><td><a href="https://www.amazon.com.au" target="_blank">Amazon AU</a></td><td>Huawei 4G dongle, backup parts, filament dryers, USB-C chargers</td></tr>
+        <tr><td><a href="https://www.ebay.com.au" target="_blank">eBay AU</a></td><td>Generic GC9A01 displays ($8-12 vs $32 from Core). Budget option for displays. 4G dongles</td></tr>
+        <tr><td><a href="https://shop.dialedin.com.au" target="_blank">Dialed In AU</a></td><td>I2S MEMS microphones (INMP441) cheap</td></tr>
+        <tr><td><a href="https://www.aldimobile.com.au" target="_blank">ALDI Mobile</a></td><td>$95/year data SIM. Buy at any ALDI supermarket or online</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box success">
+      <strong>Ordering strategy:</strong> One big Core Electronics order for the Pi, amp, speaker, LEDs, buttons, battery HAT, wiring (~$350+). JB Hi-Fi for the SD card ($10). Ecocell for the LiPo ($12). Amazon AU for the Huawei 4G dongle ($65). ALDI for the SIM ($95). eBay for cheap display modules if you want to save $40. Jaycar for anything you forgot &mdash; they have physical stores for same-day pickup.
+    </div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- OPEN SOURCE REFERENCE -->
+<!-- ============================== -->
+<div class="section">
+  <div class="section-header">
+    <span class="emoji">&#128218;</span>
+    <h2>Reference Projects &amp; Resources</h2>
+  </div>
+
+  <div class="card">
+    <h3>Similar Open Source Projects</h3>
+    <table>
+      <thead><tr><th>Project</th><th>What It Is</th><th>Useful For</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.openvoiceos.org/" target="_blank">OpenVoiceOS</a></td>
+          <td>Active Mycroft successor. Pi-based voice assistant framework</td>
+          <td>Voice pipeline architecture reference</td>
+        </tr>
+        <tr>
+          <td><a href="https://huggingface.co/blog/reachy-mini" target="_blank">Reachy Mini (Hugging Face)</a></td>
+          <td>$299-449 open-source robot kit. Expressive, AI-capable</td>
+          <td>Mechanical design and expression system reference</td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/playfultechnology/esp32-eyes" target="_blank">esp32-eyes</a></td>
+          <td>18 procedural eye emotions for ESP32 + OLED</td>
+          <td>Port the emotion system to Python/Pygame for Dashy's eyes</td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/hopkira/spi_animate" target="_blank">spi_animate</a></td>
+          <td>Pi + SPI LCD animation with speaking brightness changes</td>
+          <td>Direct reference for Pi LCD face animation</td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/AsutoshPati/Ani-Emo-Eye" target="_blank">Ani-Emo-Eye</a></td>
+          <td>Emotion-based eye animation from sentiment analysis</td>
+          <td>Mapping Claude's response sentiment to eye expressions</td>
+        </tr>
+        <tr>
+          <td><a href="https://docs.sunfounder.com/projects/pidog/en/latest/ai_interaction/python_tts_piper_openai.html" target="_blank">SunFounder PiDog TTS</a></td>
+          <td>Robot dog with Piper TTS + OpenAI integration</td>
+          <td>Pi-based TTS implementation reference</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Software Documentation</h3>
+    <table>
+      <thead><tr><th>Library</th><th>Link</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Anthropic Python SDK</td><td><a href="https://docs.anthropic.com/en/api/getting-started" target="_blank" style="color:var(--accent)">docs.anthropic.com</a></td><td>Claude API + streaming</td></tr>
+        <tr><td>faster-whisper</td><td><a href="https://github.com/SYSTRAN/faster-whisper" target="_blank" style="color:var(--accent)">github.com/SYSTRAN/faster-whisper</a></td><td>Local STT on doja1 (default)</td></tr>
+        <tr><td>Piper TTS</td><td><a href="https://github.com/rhasspy/piper" target="_blank" style="color:var(--accent)">github.com/rhasspy/piper</a></td><td>Local TTS on doja1 (default) + offline fallback</td></tr>
+        <tr><td>Silero VAD</td><td><a href="https://github.com/snakers4/silero-vad" target="_blank" style="color:var(--accent)">github.com/snakers4/silero-vad</a></td><td>Voice activity detection</td></tr>
+        <tr><td>Pi5Neo</td><td><a href="https://github.com/vanshksingh/Pi5Neo" target="_blank" style="color:var(--accent)">github.com/vanshksingh/Pi5Neo</a></td><td>NeoPixel control on Pi 5</td></tr>
+        <tr><td>Vosk (offline STT)</td><td><a href="https://github.com/alphacep/vosk-api" target="_blank" style="color:var(--accent)">github.com/alphacep/vosk-api</a></td><td>Offline fallback STT on Pi</td></tr>
+        <tr><td>Tailscale</td><td><a href="https://tailscale.com/kb/start" target="_blank" style="color:var(--accent)">tailscale.com/kb</a></td><td>Mesh VPN (Pi &harr; doja1)</td></tr>
+        <tr><td>NetworkManager</td><td><a href="https://networkmanager.dev/docs/" target="_blank" style="color:var(--accent)">networkmanager.dev</a></td><td>WiFi/4G failover management</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- BUILD ORDER -->
+<!-- ============================== -->
+<div class="section">
+  <div class="section-header">
+    <span class="emoji">&#128640;</span>
+    <h2>Build Order &mdash; What to Do First</h2>
+  </div>
+
+  <div class="card">
+    <ol style="padding-left:20px;">
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Pick a tier</strong> and place the Core Electronics order. One big order, $11 express shipping (free over $150)</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Buy ALDI SIM</strong> from any ALDI supermarket ($95 data plan, 30GB/365 days). Activate it and test in a phone first</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Set up doja1 backend:</strong> Install faster-whisper (medium, INT8), Piper TTS, Flask webhook server. Build the WebSocket audio pipeline. Test STT+Claude+TTS end-to-end on doja1</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Set up Twilio:</strong> Create account, buy AU local number, set up SIP domain + credentials, install pjsip on doja1. Set up Cloudflare Tunnel for webhooks. Test "call Dad" from command line</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Set up Tailscale:</strong> Install on doja1 + Pi. Verify mesh connection works. Test WebSocket stream over Tailscale</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Parts arrive:</strong> Flash Pi OS Bookworm, install Tailscale, wire up mic + speaker on breadboard. Get basic audio streaming to doja1 working</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Set up 4G dongle/HAT:</strong> Insert ALDI SIM into Huawei dongle (or SIM7600 HAT). Plug into Pi. Confirm it appears as USB Ethernet (dongle) or serial device (HAT). Test internet access over 4G</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Configure NetworkManager failover:</strong> Set WiFi as primary connection, 4G as fallback. Test: disconnect WiFi, confirm auto-switch to 4G. Reconnect WiFi, confirm auto-switch back</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Test Tailscale over 4G:</strong> Take Pi off home WiFi. Confirm Tailscale routes through 4G to doja1. Run full voice pipeline test over 4G. Measure latency</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Software MVP:</strong> Button press &rarr; stream audio to doja1 &rarr; faster-whisper &rarr; Claude &rarr; Piper &rarr; stream audio back &rarr; play. Ugly but functional</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Add phone calls:</strong> Wire up "Call Dad" intent detection. doja1 initiates SIP call via Twilio. Test with all 4 contacts</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Face animation:</strong> Port esp32-eyes emotions to Pygame. Connect to state machine. Wire up both round displays as eyes</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">LEDs:</strong> Wire NeoPixel ring, program state patterns (listening/thinking/speaking/incoming call)</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Design enclosure:</strong> Measure everything (including 4G dongle/antenna), CAD the robot body. Print in PETG + TPU bumpers. Mount all components</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Polish:</strong> Boot-to-app, WiFi setup portal (Dashy-Setup hotspot), battery warnings, offline fallback, OTA updates</li>
+      <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Ship it to Manaia.</strong> Watch his face light up when he says "Call Dad" and Dom's phone actually rings</li>
+    </ol>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div style="text-align:center;padding:40px 20px;color:var(--text-dim);font-size:0.85em;border-top:1px solid var(--border);margin-top:40px;">
+  <p><strong style="color:var(--accent)">The Dashy Robot</strong> &mdash; Dom + Manaia Build Project</p>
+  <p>Compiled 15 March 2026. All prices AUD from Australian retailers.</p>
+  <p>Hardware sourced from Core Electronics, Jaycar, Ecocell, Amazon AU, eBay AU, ALDI Mobile.</p>
+  <p style="margin-top:12px;color:var(--text-dim)">Built with love by Saul</p>
+</div>
+
+</div>
+</body>
+</html>
