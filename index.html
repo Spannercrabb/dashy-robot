@@ -97,7 +97,7 @@
     background: var(--card-alt);
     color: var(--text);
     text-decoration: none;
-    padding: 6px 14px;
+    padding: 8px 16px;
     border-radius: 8px;
     font-size: 0.85em;
     border: 1px solid var(--border);
@@ -132,7 +132,7 @@
   .card ul li::before { content: ">"; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
 
   /* TABLES */
-  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9em; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9em; min-width: 300px; }
   th {
     background: var(--card-alt);
     color: var(--accent);
@@ -271,6 +271,7 @@
     border-top: none;
     border-radius: 0 0 8px 8px;
     padding: 16px;
+    overflow-x: auto;
   }
 
   /* MONTHLY COST */
@@ -306,6 +307,51 @@
     .section-header h2 { font-size: 1.2em; }
     .tier-card .tier-price { font-size: 1.5em; }
     .arch-box { font-size: 0.7em; padding: 16px; }
+  }
+
+  .back-to-top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 50%;
+    font-size: 1.3em;
+    font-weight: 800;
+    cursor: pointer;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.3s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  .back-to-top.visible { opacity: 1; }
+  .back-to-top:hover { background: #33ebff; }
+
+  .section-nav {
+    text-align: center;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .section-nav a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.82em;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .section-nav a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
   }
 </style>
 </head>
@@ -347,7 +393,7 @@
 <div class="container">
 
 <!-- NAV -->
-<div class="nav">
+<nav class="nav" id="top">
   <h3>Jump To</h3>
   <div class="nav-links">
     <a href="#concept">Concept</a>
@@ -361,7 +407,7 @@
     <a href="#enclosure">3D Enclosure</a>
     <a href="#retailers">Where to Buy</a>
   </div>
-</div>
+</nav>
 
 <!-- ============================== -->
 <!-- CONCEPT -->
@@ -409,6 +455,7 @@
       <strong>Not a phone.</strong> No screen to doom-scroll. No app store. No social media. Just a robot mate that talks, listens, tells jokes, helps with homework, calls family, and has a personality. A companion, not a device.
     </div>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -477,6 +524,7 @@
       </tbody>
     </table>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -586,6 +634,7 @@
       <li><strong>Result:</strong> doja1 + robot see each other as if on the same LAN, from anywhere in the world</li>
     </ul>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -688,6 +737,7 @@
       <strong>Cloudflare Tunnel (FREE)</strong> exposes doja1's webhook server to Twilio without port forwarding. Tailscale handles Pi &harr; doja1 communication. Both free tier, zero config.
     </div>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -797,6 +847,7 @@
   <div class="info-box success">
     <strong>Soldering required:</strong> Same tools from the drone build kit. The I2S amp, speaker wires, and LED ring need basic soldering. If you built the drone, this is easier.
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -968,7 +1019,7 @@
             <td>EYESPI connector for easier wiring. No touch. <strong>TWO = $65</strong></td>
           </tr>
           <tr>
-            <td><a href="https://www.ebay.com.au/itm/315717860333" target="_blank">GC9A01 1.28" Round TFT (Generic)</a> <span class="badge badge-budget">Budget</span></td>
+            <td><a href="https://www.ebay.com.au/sch/i.html?_nkw=GC9A01+1.28+round+TFT+LCD" target="_blank">GC9A01 1.28" Round TFT (Generic)</a> <span class="badge badge-budget">Budget</span></td>
             <td class="price">~$8-12 each</td>
             <td><span class="stock-in">In Stock</span></td>
             <td>eBay AU</td>
@@ -1190,6 +1241,7 @@
       </table>
     </div>
   </details>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1364,6 +1416,7 @@
       </tbody>
     </table>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1435,6 +1488,7 @@
   <div class="info-box success">
     <strong>Recommendation: doja1 Local Stack + ALDI SIM.</strong> You've already got a 32GB RAM server running 24/7. faster-whisper + Piper TTS run locally for free. Only pay for Claude (~$7-33/mo), Twilio phone (~$8/mo), and ALDI SIM ($8/mo). Total: <strong>~$24-55/mo</strong> for an AI companion with phone calls and 4G anywhere. That's less than a single streaming subscription.
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1476,6 +1530,7 @@
       <li>Two round displays as eyes gives massive character &mdash; independent pupil tracking, synchronized blinks</li>
     </ul>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1519,6 +1574,7 @@
       <strong>Ordering strategy:</strong> One big Core Electronics order for the Pi, amp, speaker, LEDs, buttons, battery HAT, wiring (~$350+). JB Hi-Fi for the SD card ($10). Ecocell for the LiPo ($12). Amazon AU for the Huawei 4G dongle ($65). ALDI for the SIM ($95). eBay for cheap display modules if you want to save $40. Jaycar for anything you forgot &mdash; they have physical stores for same-day pickup.
     </div>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1585,6 +1641,7 @@
       </tbody>
     </table>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1616,6 +1673,9 @@
       <li style="padding:8px 0;color:var(--text-dim)"><strong style="color:var(--text)">Ship it to Manaia.</strong> Watch his face light up when he says "Call Dad" and Dom's phone actually rings</li>
     </ol>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
+</div>
+
 </div>
 
 <!-- FOOTER -->
@@ -1626,6 +1686,12 @@
   <p style="margin-top:12px;color:var(--text-dim)">Built with love by Saul</p>
 </div>
 
-</div>
+<a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top">&uarr;</a>
+<script>
+const btn = document.getElementById('backToTop');
+window.addEventListener('scroll', () => {
+  btn.classList.toggle('visible', window.scrollY > 600);
+});
+</script>
 </body>
 </html>
